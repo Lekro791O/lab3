@@ -66,7 +66,9 @@ Deque *read_deque(const char *filename)
 
     int value;
 
-    while (fscanf(file, "%d", &value) == 1)
+    int result;
+
+    while ((result = fscanf(file, "%d", &value)) == 1)
     {
         if (!push_back(deque, value))
         {
@@ -76,7 +78,7 @@ Deque *read_deque(const char *filename)
         }
     }
 
-    if (ferror(file))
+    if (result != EOF || ferror(file))
     {
         free_deque(deque);
         fclose(file);
