@@ -2,7 +2,6 @@
 #include "sorting.h"
 #include "deque.h"
 
-
 void bubble_sort(Deque *deque)
 {
     if (deque == NULL || deque->size < 2)

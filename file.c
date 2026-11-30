@@ -1,7 +1,91 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "file.h"
+#include "deque.h"
+int write_deque(const char *filename, const Deque *deque)
+{
+    if (filename == NULL || deque == NULL)
+    {
+        return 0;
+    }
 
+    FILE *file = fopen(filename, "w");
+
+    if (file == NULL)
+    {
+        return 0;
+    }
+
+    Node *current = deque->head;
+
+    while (current != NULL)
+    {
+        if (fprintf(file, "%d ", current->data) < 0)
+        {
+            fclose(file);
+            return 0;
+        }
+
+        current = current->next;
+    }
+
+    if (fputc('\n', file) == EOF)
+    {
+        fclose(file);
+        return 0;
+    }
+
+    if (fclose(file) != 0)
+    {
+        return 0;
+    }
+
+    return 1;
+}
+Deque *read_deque(const char *filename)
+{
+    if (filename == NULL)
+    {
+        return NULL;
+    }
+
+    FILE *file = fopen(filename, "r");
+
+    if (file == NULL)
+    {
+        return NULL;
+    }
+
+    Deque *deque = create_deque();
+
+    if (deque == NULL)
+    {
+        fclose(file);
+        return NULL;
+    }
+
+    int value;
+
+    while (fscanf(file, "%d", &value) == 1)
+    {
+        if (!push_back(deque, value))
+        {
+            free_deque(deque);
+            fclose(file);
+            return NULL;
+        }
+    }
+
+    if (ferror(file))
+    {
+        free_deque(deque);
+        fclose(file);
+        return NULL;
+    }
+
+    fclose(file);
+    return deque;
+}
 int write_array(const char *filename, const int *array, int size)
 {
     if (filename == NULL || (array == NULL && size > 0) || size < 0)
