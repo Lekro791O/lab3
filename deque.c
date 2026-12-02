@@ -134,7 +134,6 @@ Node *get_node(const Deque *deque, int index)
     {
         return NULL;
     }
-
     Node *current = deque->head;
 
     for (int i = 0; i < index; i++)

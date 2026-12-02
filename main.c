@@ -7,6 +7,7 @@
 #include "deque.h"
 #include "sorting.h"
 #include "file.h"
+#include "benchmark.h"
 
 int main(int argc, char *argv[])
 {
@@ -24,11 +25,11 @@ int main(int argc, char *argv[])
                 return 1;
             }
 
-            char input[1024];
-
             printf("Введите целые числа через пробел:\n");
 
-            if (fgets(input, sizeof(input), stdin) == NULL)
+            char *input = read_stdin_line();
+
+            if (input == NULL)
             {
                 printf("Ошибка ввода\n");
                 free_deque(deque);
@@ -36,7 +37,7 @@ int main(int argc, char *argv[])
             }
 
             int input_error = 0;
-            char *token = strtok(input, " \t\n");
+            char *token = strtok(input, " \t\r\n");
 
             while (token != NULL)
             {
@@ -56,12 +57,14 @@ int main(int argc, char *argv[])
                 if (!push_back(deque, (int)value))
                 {
                     printf("Ошибка добавления элемента\n");
+                    free(input);
                     free_deque(deque);
                     return 1;
                 }
 
-                token = strtok(NULL, " \t\n");
+                token = strtok(NULL, " \t\r\n");
             }
+            free(input);
 
             if (input_error || deque->size == 0)
             {
@@ -154,22 +157,54 @@ int main(int argc, char *argv[])
             free_deque(bubble_deque);
             free_deque(heap_deque);
 
-            char answer_input[16];
-
-            printf("Хотите повторить? (Y/n): ");
-
-            if (fgets(answer_input, sizeof(answer_input), stdin) == NULL)
+            while (1)
             {
-                break;
-            }
+                printf("Хотите повторить? (Y/n): ");
 
-            if (answer_input[0] == '\n')
-            {
-                answer = 'y';
-            }
-            else
-            {
-                answer = answer_input[0];
+                char *answer_input = read_stdin_line();
+
+                if (answer_input == NULL)
+                {
+                    answer = 'n';
+                    break;
+                }
+
+                char *start = answer_input;
+
+                while (*start == ' ' || *start == '\t')
+                {
+                    start++;
+                }
+
+                char *end = start + strlen(start);
+
+                while (end > start &&
+                       (end[-1] == ' ' || end[-1] == '\t' ||
+                        end[-1] == '\r'))
+                {
+                    end--;
+                }
+
+                *end = '\0';
+
+                if (*start == '\0')
+                {
+                    answer = 'y';
+                    free(answer_input);
+                    break;
+                }
+
+                if ((start[0] == 'y' || start[0] == 'Y' ||
+                     start[0] == 'n' || start[0] == 'N') &&
+                    start[1] == '\0')
+                {
+                    answer = start[0];
+                    free(answer_input);
+                    break;
+                }
+
+                printf("Введите Y или N\n");
+                free(answer_input);
             }
 
         } while (answer == 'y' || answer == 'Y');
@@ -220,11 +255,22 @@ int main(int argc, char *argv[])
         free_deque(deque);
         free_deque(sorted);
     }
+    else if (argc == 3 && strcmp(argv[1], "--benchmark") == 0)
+    {
+        if (!run_benchmark(argv[2]))
+        {
+            printf("Ошибка выполнения бенчмарка\n");
+            return 1;
+        }
+
+        printf("Результаты сохранены в файл %s\n", argv[2]);
+    }
     else
     {
         printf("Использование:\n");
         printf("  .\\lab3.exe\n");
         printf("  .\\lab3.exe --file <filename>\n");
+        printf("  .\\lab3.exe --benchmark <filename>\n");
 
         return 1;
     }

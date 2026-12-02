@@ -2,22 +2,20 @@
 #include <stdlib.h>
 #include "file.h"
 #include "deque.h"
+#include <stdint.h>
+
 int write_deque(const char *filename, const Deque *deque)
 {
     if (filename == NULL || deque == NULL)
     {
         return 0;
     }
-
     FILE *file = fopen(filename, "w");
-
     if (file == NULL)
     {
         return 0;
     }
-
     Node *current = deque->head;
-
     while (current != NULL)
     {
         if (fprintf(file, "%d ", current->data) < 0)
@@ -25,21 +23,17 @@ int write_deque(const char *filename, const Deque *deque)
             fclose(file);
             return 0;
         }
-
         current = current->next;
     }
-
     if (fputc('\n', file) == EOF)
     {
         fclose(file);
         return 0;
     }
-
     if (fclose(file) != 0)
     {
         return 0;
     }
-
     return 1;
 }
 Deque *read_deque(const char *filename)
@@ -63,11 +57,8 @@ Deque *read_deque(const char *filename)
         fclose(file);
         return NULL;
     }
-
     int value;
-
     int result;
-
     while ((result = fscanf(file, "%d", &value)) == 1)
     {
         if (!push_back(deque, value))
@@ -163,4 +154,46 @@ int *read_array(const char *filename, int *size)
     *size = count;
 
     return array;
+}
+char *read_stdin_line(void)
+{
+    size_t capacity = 16;
+    size_t length = 0;
+    char *line = malloc(capacity);
+    if (line == NULL)
+    {
+        return NULL;
+    }
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF)
+    {
+        if (length + 1 >= capacity)
+        {
+            if (capacity > SIZE_MAX / 2)
+            {
+                free(line);
+                return NULL;
+            }
+            capacity *= 2;
+            char *temp = realloc(line, capacity);
+            if (temp == NULL)
+            {
+                free(line);
+                return NULL;
+            }
+            line = temp;
+        }
+        line[length] = (char)ch;
+        length++;
+    }
+
+    if (ch == EOF && length == 0)
+    {
+        free(line);
+        return NULL;
+    }
+
+    line[length] = '\0';
+
+    return line;
 }
