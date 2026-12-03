@@ -28,23 +28,7 @@
 
 ## Сборка и запуск в Ubuntu
 
-Установите инструменты сборки, если они ещё не установлены:
-
-```bash
-sudo apt update
-sudo apt install build-essential
-```
-
-Склонируйте репозиторий и перейдите в его папку:
-
-```bash
-git clone https://github.com/Lekro791O/lab3.git
-cd lab3
-```
-
-Если Git не установлен, установите его командой `sudo apt install git`. Если проект уже скачан, достаточно перейти в его папку.
-
-Соберите программу:
+В терминале перейдите в папку проекта и соберите программу:
 
 ```bash
 make
@@ -78,19 +62,13 @@ Makefile создаёт файл с именем `lab3.exe`. В Ubuntu это и
 
 ### Построение графика
 
-Установите Python и Matplotlib из репозиториев Ubuntu, если они ещё не установлены:
-
-```bash
-sudo apt install python3 python3-matplotlib
-```
-
-Запустите скрипт из папки проекта:
+В папке проекта выполните:
 
 ```bash
 python3 plot.py
-```
+``
 
-Скрипт читает `benchmark.csv` и сохраняет изображение в `sorting_benchmark.png`.
+Скрипт читает `benchmark.csv` и сохраняет изображение в `sorting_benchmark.png`. Для работы скрипта нужны Python 3 и Matplotlib.
 
 ## Результаты
 
@@ -115,4 +93,4 @@ python3 plot.py
 
 ```bash
 make clean
-```
+``
