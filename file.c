@@ -3,6 +3,27 @@
 #include "file.h"
 #include "deque.h"
 #include <stdint.h>
+#include <limits.h>
+#include <errno.h>
+
+static int read_number(FILE *file, int *value)
+{
+    char text[128];
+    char *end;
+    int result = fscanf(file, "%127s", text);
+
+    if (result != 1)
+        return ferror(file) ? -1 : 0;
+
+    errno = 0;
+    long number = strtol(text, &end, 10);
+    if (end == text || *end != '\0' || end - text == 127 ||
+        errno == ERANGE || number < INT_MIN || number > INT_MAX)
+        return -1;
+
+    *value = (int)number;
+    return 1;
+}
 
 int write_deque(const char *filename, const Deque *deque)
 {
@@ -59,7 +80,7 @@ Deque *read_deque(const char *filename)
     }
     int value;
     int result;
-    while ((result = fscanf(file, "%d", &value)) == 1)
+    while ((result = read_number(file, &value)) == 1)
     {
         if (!push_back(deque, value))
         {
@@ -69,7 +90,7 @@ Deque *read_deque(const char *filename)
         }
     }
 
-    if (result != EOF || ferror(file))
+    if (result < 0)
     {
         free_deque(deque);
         fclose(file);
@@ -125,7 +146,8 @@ int *read_array(const char *filename, int *size)
         return NULL;
     }
     int value;
-    while (fscanf(file, "%d", &value) == 1)
+    int result;
+    while ((result = read_number(file, &value)) == 1)
     {
         if (count == capacity)
         {
@@ -142,7 +164,7 @@ int *read_array(const char *filename, int *size)
         array[count] = value;
         count++;
     }
-    if (ferror(file) || !feof(file))
+    if (result < 0)
     {
         free(array);
         fclose(file);
