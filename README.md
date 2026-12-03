@@ -66,7 +66,7 @@ Makefile создаёт файл с именем `lab3.exe`. В Ubuntu это и
 
 ```bash
 python3 plot.py
-``
+```
 
 Скрипт читает `benchmark.csv` и сохраняет изображение в `sorting_benchmark.png`. Для работы скрипта нужны Python 3 и Matplotlib.
 
@@ -93,4 +93,4 @@ python3 plot.py
 
 ```bash
 make clean
-``
+```
