@@ -8,32 +8,97 @@ void bubble_sort(Deque *deque)
     {
         return;
     }
+
+    int size = deque->size;
     int swapped;
-    Node *end = NULL;
+
     do
     {
+        Deque pass = {NULL, NULL, 0};
+        Node *current = pop_front_node(deque);
         swapped = 0;
-        Node *current = deque->head;
-        while (current->next != end)
+
+        for (int i = 1; i < size; i++)
         {
-            if (current->data > current->next->data)
+            Node *next = pop_front_node(deque);
+
+            if (current->data > next->data)
             {
-                int temp = current->data;
-                current->data = current->next->data;
-                current->next->data = temp;
+                push_back_node(&pass, next);
                 swapped = 1;
             }
-            current = current->next;
+            else
+            {
+                push_back_node(&pass, current);
+                current = next;
+            }
         }
-        end = current;
+
+        push_back_node(&pass, current);
+
+        while (pass.size > 0)
+        {
+            push_back_node(deque, pop_front_node(&pass));
+        }
+
     } while (swapped);
+}
+static void swap_nodes(Deque *deque, int i, int j)
+{
+    if (i == j)
+    {
+        return;
+    }
+
+    if (i > j)
+    {
+        int temp = i;
+        i = j;
+        j = temp;
+    }
+
+    Deque prefix = {NULL, NULL, 0};
+    Deque middle = {NULL, NULL, 0};
+
+    for (int k = 0; k < i; k++)
+    {
+        push_back_node(&prefix, pop_front_node(deque));
+    }
+
+    Node *first = pop_front_node(deque);
+
+    for (int k = i + 1; k < j; k++)
+    {
+        push_back_node(&middle, pop_front_node(deque));
+    }
+
+    Node *second = pop_front_node(deque);
+
+    push_front_node(deque, first);
+
+    while (middle.size > 0)
+    {
+        push_front_node(deque, pop_back_node(&middle));
+    }
+
+    push_front_node(deque, second);
+
+    while (prefix.size > 0)
+    {
+        push_front_node(deque, pop_back_node(&prefix));
+    }
 }
 static void heapify(Deque *deque, int heap_size, int root)
 {
     int largest = root;
 
+    if (root >= heap_size / 2)
+    {
+        return;
+    }
+
     int left = 2 * root + 1;
-    int right = 2 * root + 2;
+    int right = left + 1;
 
     Node *root_node = get_node(deque, root);
 
@@ -56,17 +121,11 @@ static void heapify(Deque *deque, int heap_size, int root)
             largest = right;
         }
     }
-    if (largest != root)
-    {
-        Node *a = get_node(deque, root);
-        Node *b = get_node(deque, largest);
-
-        int temp = a->data;
-        a->data = b->data;
-        b->data = temp;
-
-        heapify(deque, heap_size, largest);
-    }
+        if (largest != root)
+        {
+            swap_nodes(deque, root, largest);
+            heapify(deque, heap_size, largest);
+        }
 }
 void heap_sort(Deque *deque)
 {
@@ -82,12 +141,7 @@ void heap_sort(Deque *deque)
 
     for (int i = deque->size - 1; i > 0; i--)
     {
-        Node *root = get_node(deque, 0);
-        Node *last = get_node(deque, i);
-
-        int temp = root->data;
-        root->data = last->data;
-        last->data = temp;
+        swap_nodes(deque, 0, i);
 
         heapify(deque, i, 0);
     }

@@ -183,6 +183,90 @@ int deque_to_array(const Deque *deque, int *array)
 
     return 1;
 }
+Node *pop_front_node(Deque *deque) // отсюда
+{
+    if (deque == NULL || deque->head == NULL)
+    {
+        return NULL;
+    }
+
+    Node *node = deque->head;
+    deque->head = node->next;
+
+    if (deque->head == NULL)
+    {
+        deque->tail = NULL;
+    }
+    else
+    {
+        deque->head->prev = NULL;
+    }
+
+    node->prev = NULL;
+    node->next = NULL;
+    deque->size--;
+
+    return node;
+}
+Node *pop_back_node(Deque *deque)
+{
+    if (deque == NULL || deque->tail == NULL)
+    {
+        return NULL;
+    }
+
+    Node *node = deque->tail;
+    deque->tail = node->prev;
+
+    if (deque->tail == NULL)
+    {
+        deque->head = NULL;
+    }
+    else
+    {
+        deque->tail->next = NULL;
+    }
+
+    node->prev = NULL;
+    node->next = NULL;
+    deque->size--;
+
+    return node;
+}
+void push_front_node(Deque *deque, Node *node)
+{
+    node->prev = NULL;
+    node->next = deque->head;
+
+    if (deque->head == NULL)
+    {
+        deque->tail = node;
+    }
+    else
+    {
+        deque->head->prev = node;
+    }
+
+    deque->head = node;
+    deque->size++;
+}
+void push_back_node(Deque *deque, Node *node)
+{
+    node->next = NULL;
+    node->prev = deque->tail;
+
+    if (deque->tail == NULL)
+    {
+        deque->head = node;
+    }
+    else
+    {
+        deque->tail->next = node;
+    }
+
+    deque->tail = node;
+    deque->size++;
+}
 /*
 Deque *create_deque(int initial_capacity)
 {

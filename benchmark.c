@@ -8,7 +8,7 @@
 
 int run_benchmark(const char *filename)
 {
-    int sizes[] = {100, 200, 400, 800, 1600, 3200};
+    int sizes[] = {5000, 7500, 12500, 25000, 50000, 100000};
     int count = sizeof(sizes) / sizeof(sizes[0]);
 
     FILE *file = fopen(filename, "w");

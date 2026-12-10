@@ -12,6 +12,10 @@ typedef struct // структура дека
     Node *tail;
     int size;
 } Deque;
+Node *pop_front_node(Deque *deque);
+Node *pop_back_node(Deque *deque);
+void push_front_node(Deque *deque, Node *node);
+void push_back_node(Deque *deque, Node *node);
 Deque *create_deque(void);                          // функция создания дека
 void free_deque(Deque *deque);                      // функция освобожжения памяти дека
 int push_back(Deque *deque, int value);             // добавление в конец
